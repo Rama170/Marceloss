@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Documentos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d4b896 0%, #c4a882 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .theme-toggle, .share-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #5d4037;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-toggle:hover, .share-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle:active, .share-btn:active {
+            transform: translateY(0);
+        }
+
+        .dark-theme .theme-toggle, .dark-theme .share-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        .dark-theme .theme-toggle:hover, .dark-theme .share-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .material-icons-round {
+            font-size: 20px;
+        }
+
+        .logo {
+            width: 180px;
+            height: 120px;
+            background: transparent;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: none;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .title {
+            text-align: center;
+            color: #5d4037;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .pdf-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .pdf-button {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 25px;
+            padding: 18px 25px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #5d4037;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pdf-button:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .pdf-button:active {
+            transform: translateY(0);
+        }
+
+        .pdf-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .pdf-button:hover::before {
+            left: 100%;
+        }
+
+        .pdf-icon {
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .more-icon {
+            font-size: 14px;
+            opacity: 0.6;
+        }
+
+        .dark-theme {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+        }
+
+        .dark-theme .container {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dark-theme .title {
+            color: #e0e0e0;
+        }
+
+        .dark-theme .pdf-button {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dark-theme .pdf-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            transform: translateX(300px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .pdf-button {
+                padding: 16px 20px;
+                font-size: 15px;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                <span class="material-icons-round" id="theme-icon">light_mode</span>
+            </button>
+            <button class="share-btn" onclick="shareLink()" title="Compartir">
+                <span class="material-icons-round">share</span>
+            </button>
+        </div>
+
+        <div class="logo">
+            <img src="logo.png" alt="Marcelo's Restó Logo">
+        </div>
+        <h1 class="title">Menús y Propuestas</h1>
+
+        <div class="pdf-options">
+            <a href="#" class="pdf-button" onclick="openPDF('Menú Cazuelas Party.pdf', 'Menú Cazuelas Party')">
+                <span><span class="pdf-icon">🍲</span>Menú Cazuelas Party</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Menú Carnes Asadas.pdf', 'Menú Carnes Asadas')">
+                <span><span class="pdf-icon">🥩</span>Menú Carnes Asadas</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Propuesta de Almuerzos y Cenas en Restaurant 2025.pdf', 'Propuesta de Almuerzos y Cenas')">
+                <span><span class="pdf-icon">🍽️</span>Propuesta de Almuerzos y Cenas</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Perniles a Domicilio.pdf', 'Perniles a Domicilio')">
+                <span><span class="pdf-icon">🍖</span>Perniles a Domicilio</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Menú Comida Mexicana.pdf', 'Menú Comida Mexicana')">
+                <span><span class="pdf-icon">🌮</span>Menú Comida Mexicana</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Menú para Almuerzos Laborales.pdf', 'Menú para Almuerzos Laborales')">
+                <span><span class="pdf-icon">🏢</span>Menú para Almuerzos Laborales</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Propuesta de Bebidas con Alcohol y Tragos 2025.pdf', 'Propuesta de Bebidas y Tragos')">
+                <span><span class="pdf-icon">🍹</span>Propuesta de Bebidas y Tragos</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Menú Pasta Party.pdf', 'Menú Pasta Party')">
+                <span><span class="pdf-icon">🍝</span>Menú Pasta Party</span>
+                <span class="more-icon">⋯</span>
+            </a>
+
+            <a href="#" class="pdf-button" onclick="openPDF('Menú Pernil Party.pdf', 'Menú Pernil Party')">
+                <span><span class="pdf-icon">🍗</span>Menú Pernil Party</span>
+                <span class="more-icon">⋯</span>
+            </a>
+        </div>
+    </div>
+
+    <div id="notification" class="notification">
+        <span id="notification-text"></span>
+    </div>
+
+    <script>
+        // Función para alternar tema oscuro/claro
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            body.classList.toggle('dark-theme');
+            
+            if (body.classList.contains('dark-theme')) {
+                themeIcon.textContent = 'dark_mode';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.textContent = 'light_mode';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Función para abrir PDF
+        function openPDF(filename, title) {
+            // Aquí puedes cambiar las rutas por las rutas reales de tus PDFs
+            const pdfPath = `./pdfs/${filename}`;
+            
+            // Intenta abrir el PDF en una nueva ventana
+            const newWindow = window.open(pdfPath, '_blank');
+            
+            // Si no se puede abrir (por bloqueador de pop-ups), muestra notificación
+            if (!newWindow) {
+                showNotification(`Descargando: ${title}`);
+                // Crear enlace de descarga
+                const link = document.createElement('a');
+                link.href = pdfPath;
+                link.download = filename;
+                link.click();
+            } else {
+                showNotification(`Abriendo: ${title}`);
+            }
+        }
+
+        // Función para compartir enlace
+        function shareLink() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Centro de Documentos',
+                    text: 'Accede a todos los documentos importantes',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copiar al portapapeles
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    showNotification('Enlace copiado al portapapeles');
+                });
+            }
+        }
+
+        // Función para mostrar notificaciones
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Cargar tema guardado
+        window.addEventListener('load', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeIcon.textContent = 'dark_mode';
+            }
+        });
+
+        // Animación de entrada
+        window.addEventListener('load', () => {
+            const buttons = document.querySelectorAll('.pdf-button');
+            buttons.forEach((button, index) => {
+                button.style.opacity = '0';
+                button.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    button.style.transition = 'all 0.5s ease';
+                    button.style.opacity = '1';
+                    button.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
